@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Anti Advertisement",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Block common ad requests and stop pages from sending your clicks to other sites.",
   "permissions": ["declarativeNetRequest", "storage"],
   "icons": {

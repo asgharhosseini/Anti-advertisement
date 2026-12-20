@@ -177,6 +177,8 @@ try {
   let popup = await tab(browser, popupUrl);
   const state = () => popup.evaluate('document.querySelector("#state")?.textContent');
   await eventually(async () => await state() === "On");
+  assert.equal(await popup.evaluate('document.querySelector(".profile-link").href'), "https://github.com/asgharhosseini");
+  assert.equal(await popup.evaluate('document.querySelector(".profile-link").target'), "_blank");
   const page = await tab(browser, source);
   await eventually(async () => await page.evaluate("document.title") === "Fixture");
   const initialTargets = (await browser.command("Target.getTargets")).targetInfos;

@@ -1,52 +1,121 @@
 # Anti Advertisement
 
-افزونهٔ Manifest V3 کروم برای مسدود کردن درخواست‌های تبلیغاتی رایج و جلوگیری از باز شدن سایت‌های دیگر در اثر کلیک.
+[فارسی](#فارسی) · [English](#english)
 
-## نصب در کروم
+## فارسی
 
-1. این مخزن را دانلود یا کلون کنید.
-2. در کروم وارد `chrome://extensions` شوید و **Developer mode** را روشن کنید.
+<div dir="rtl">
+
+افزونه‌ای برای کروم بر پایهٔ Manifest V3 که درخواست‌های تبلیغاتی رایج و هدایت ناخواسته به سایت‌های دیگر پس از کلیک را مسدود می‌کند.
+
+### نصب و استفاده
+
+1. مخزن را دانلود یا کلون کنید.
+2. در کروم به `chrome://extensions` بروید و **Developer mode** را روشن کنید.
 3. روی **Load unpacked** بزنید و پوشهٔ `extension` را انتخاب کنید.
-4. تب‌هایی را که از قبل باز بوده‌اند یک بار بازخوانی کنید تا محافظ کلیک روی آن‌ها فعال شود.
-5. از منوی افزونه‌ها، **Anti Advertisement** را باز کنید. دکمهٔ **Protection** هر دو قابلیت را روشن یا خاموش می‌کند. کروم این انتخاب را برای اجرای بعدی ذخیره می‌کند.
+4. تب‌هایی را که از قبل باز بوده‌اند، یک بار بازخوانی کنید.
+5. **Anti Advertisement** را از نوار ابزار یا منوی افزونه‌ها باز کنید. دکمهٔ **Protection** مسدودسازی تبلیغات و هدایت‌ها را با هم روشن یا خاموش می‌کند. کروم این انتخاب را برای اجرای بعدی ذخیره می‌کند.
 
-## رفتار افزونه
+گزینهٔ **GitHub profile** در همان پنجره، پروفایل سازنده را در یک تب جدید باز می‌کند.
 
-- کلیک روی لینک خارجی و هدایت اسکریپتی پس از کلیک را در تب فعلی تشخیص می‌دهد. لینک‌هایی که تب تازه باز می‌کنند و فراخوانی‌های رایج `window.open()` هم پوشش داده می‌شوند.
-- اگر سایت با یک کلیک بخواهد همان صفحه را در تب تازه باز کند و آدرس تب اصلی را عوض کند، محافظ تلاش می‌کند صفحه را در همان تب اصلی نگه دارد. این شامل باز کردن نسخهٔ تکراری با اسکریپت و لینک‌هایی می‌شود که هم‌زمان تب تازه باز می‌کنند و تب اصلی را تغییر می‌دهند.
-- دامنهٔ پایه با Public Suffix List تشخیص داده می‌شود. `www.example.com` و `blog.example.com` یک سایت محسوب می‌شوند و `alice.github.io` و `bob.github.io` دو سایت جدا هستند.
-- یک قانون شبکه، هدایت‌های HTTP به بیرون از سایت را هم برای درخواست‌هایی که کروم به یک دامنهٔ مبدأ نسبت می‌دهد مسدود می‌کند. این قانون می‌تواند هدایت خودکار صفحه را هم متوقف کند. برای هدایت سمت سرور ممکن است کروم صفحهٔ «درخواست مسدود شد» را نشان دهد.
-- لینک‌های خارجی عادی و ورود یا پرداخت در سایت‌های دیگر هم ممکن است مسدود شوند. برای باز کردن چنین لینکی، موقتاً **Protection** را خاموش کنید.
-- فهرست تبلیغات روی تعدادی از سرویس‌های رایج تمرکز دارد. تبلیغات هم‌دامنه یا تبلیغاتی که مستقیماً در محتوای صفحه جاسازی شده‌اند ممکن است دیده شوند. در روش‌هایی مثل باز کردن پنجرهٔ خالی و پر کردن آن بعداً، ممکن است پنجرهٔ خالی باز بماند.
+### رفتار و محدودیت‌ها
 
-## Development
+- افزونه درخواست‌های شبکه به سرویس‌های تبلیغاتی موجود در فهرستش را مسدود می‌کند. تبلیغات هم‌دامنه یا تبلیغاتی که مستقیماً در محتوای صفحه جاسازی شده‌اند ممکن است همچنان نمایش داده شوند.
+- محافظ کلیک، لینک‌ها و هدایت‌های اسکریپتی به دامنهٔ پایهٔ دیگر را در تب فعلی و در تب‌ها یا پنجره‌های تازه تشخیص می‌دهد. همچنین الگوهایی را تشخیص می‌دهد که با یک کلیک، نسخه‌ای از صفحهٔ فعلی در تب تازه باز می‌کنند و آدرس تب اصلی را عوض می‌کنند.
+- دامنهٔ پایه با فهرست Public Suffix List تشخیص داده می‌شود. `www.example.com` و `blog.example.com` بخشی از یک سایت محسوب می‌شوند و `alice.github.io` و `bob.github.io` دو سایت جدا هستند.
+- قانون شبکه می‌تواند هدایت‌های سمت سرور و هدایت‌های خودکار را هم مسدود کند. برای برخی هدایت‌های سمت سرور، ممکن است کروم صفحهٔ «درخواست مسدود شد» را نشان دهد. در بعضی روش‌هایی که ابتدا یک پنجرهٔ خالی باز می‌شود، پنجرهٔ خالی ممکن است باز بماند.
+- لینک‌های خارجی عادی و ورود یا پرداخت در سایت‌های دیگر هم ممکن است مسدود شوند. برای ادامهٔ چنین کاری می‌توانید موقتاً **Protection** را خاموش کنید.
 
-Load `extension/` as an unpacked Chrome extension. No build is required to load the checked-in files.
+### توسعه و آزمون
 
-Use Node.js 22+ and a recent Google Chrome to run the local browser tests.
+فایل‌های موجود در مخزن را می‌توانید مستقیماً با **Load unpacked** بارگذاری کنید. برای اجرای آزمون‌ها از Node.js 22 یا بالاتر و نسخهٔ به‌روز گوگل کروم استفاده کنید.
 
 ```sh
 node tests/chrome.mjs
 ```
 
-Set `CHROME_PATH` if Chrome is installed outside its default location. The test starts its own temporary Chrome profile and uses a local HTTP server.
+آزمون‌ها از یک پروفایل موقت کروم و یک سرور HTTP محلی استفاده می‌کنند. اگر کروم در مسیر پیش‌فرض نصب نشده است، متغیر محیطی `CHROME_PATH` را روی مسیر فایل اجرایی آن تنظیم کنید.
 
-To update the filter list or public suffix data, update `third_party/public-suffix-list.dat` from the [official Public Suffix List](https://publicsuffix.org/list/) and/or edit the ad domains in `scripts/generate-rules.mjs`, then regenerate the checked-in rules.
+برای به‌روزرسانی داده‌های دامنه، فایل `third_party/public-suffix-list.dat` را از منبع رسمی به‌روز کنید. برای تغییر فهرست تبلیغات، دامنه‌ها را در `scripts/generate-rules.mjs` ویرایش کنید. پس از هر تغییر، قانون‌ها را دوباره تولید کنید. [منبع رسمی Public Suffix List](https://publicsuffix.org/list/)
 
 ```sh
 node scripts/generate-rules.mjs
 ```
 
-## Chrome Web Store packaging
+### آماده‌سازی برای Chrome Web Store
 
-On Windows, run the following from the repository root.
+در ویندوز، دستورهای زیر را از ریشهٔ مخزن اجرا کنید.
 
 ```powershell
 New-Item -ItemType Directory -Force dist | Out-Null
 $files = Get-ChildItem extension -Exclude _metadata
-Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.1.zip -Force
+Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.2.zip -Force
 ```
 
-On macOS or Linux, run `mkdir -p dist`, then `(cd extension && zip -r ../dist/anti-advertisement-0.1.1.zip . -x '_metadata/*')`. The ZIP must have `manifest.json` at its root.
+در macOS یا Linux، دستورهای زیر را از ریشهٔ مخزن اجرا کنید. فایل `manifest.json` باید در ریشهٔ ZIP باشد.
 
-The extension needs the declarative network request permission to block ad requests and cross-site navigation, storage to persist the switch, and HTTP/HTTPS content scripts to handle click-driven navigation before the browser opens it. Use [the privacy policy](PRIVACY.md) for the store listing and see the [Chrome Web Store submission guide](https://developer.chrome.com/docs/webstore/publish/) for listing assets and review.
+```sh
+mkdir -p dist
+(cd extension && zip -r ../dist/anti-advertisement-0.1.2.zip . -x '_metadata/*')
+```
+
+افزونه از مجوز `declarativeNetRequest` برای مسدود کردن درخواست‌های تبلیغاتی و هدایت‌ها، از `storage` برای نگه‌داشتن وضعیت دکمه و از اسکریپت‌های محتوایی HTTP و HTTPS برای تشخیص هدایت‌های ناشی از کلیک استفاده می‌کند. [سیاست حریم خصوصی](PRIVACY.md) · [راهنمای ارسال به Chrome Web Store](https://developer.chrome.com/docs/webstore/publish/)
+
+</div>
+
+## English
+
+A Manifest V3 Chrome extension that blocks common ad requests and unwanted cross-site navigation after a click.
+
+### Installation and use
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `extension` directory.
+4. Reload any tabs that were already open.
+5. Open **Anti Advertisement** from the toolbar or the Extensions menu. The **Protection** switch turns ad blocking and navigation protection on or off together. Chrome remembers your choice after a restart.
+
+The **GitHub profile** link in the popup opens the developer's profile in a new tab.
+
+### Behavior and limitations
+
+- The extension blocks network requests to ad services on its filter list. Same-site ads and ads embedded directly in page content may still appear.
+- Click protection detects links and scripted redirects to a different registrable domain in the current tab and in new tabs or windows. It also detects patterns where a single click opens a copy of the current page in a new tab and changes the address of the original tab.
+- The extension uses the Public Suffix List to identify registrable domains. It treats `www.example.com` and `blog.example.com` as part of the same site, and `alice.github.io` and `bob.github.io` as separate sites.
+- The network rule can also block server-side redirects and automatic navigation. Chrome may show a blocked-request page for some server-side redirects. A blank window may remain open when a site uses certain techniques that open an empty window first.
+- Ordinary external links and cross-site sign-in or checkout flows may also be blocked. You can temporarily switch off **Protection** to continue.
+
+### Development and testing
+
+Load the checked-in files directly with **Load unpacked**. Run the tests with Node.js 22 or later and a current version of Google Chrome.
+
+```sh
+node tests/chrome.mjs
+```
+
+The tests use a temporary Chrome profile and a local HTTP server. If Chrome is installed outside its default location, set the `CHROME_PATH` environment variable to its executable path.
+
+To update the domain data, refresh `third_party/public-suffix-list.dat` from the official source. To change the ad filter list, edit the ad domains in `scripts/generate-rules.mjs`. After either change, regenerate the rules. [Official Public Suffix List](https://publicsuffix.org/list/)
+
+```sh
+node scripts/generate-rules.mjs
+```
+
+### Chrome Web Store packaging
+
+On Windows, run these commands from the repository root.
+
+```powershell
+New-Item -ItemType Directory -Force dist | Out-Null
+$files = Get-ChildItem extension -Exclude _metadata
+Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.2.zip -Force
+```
+
+On macOS or Linux, run these commands from the repository root. The ZIP must contain `manifest.json` at its root.
+
+```sh
+mkdir -p dist
+(cd extension && zip -r ../dist/anti-advertisement-0.1.2.zip . -x '_metadata/*')
+```
+
+The extension uses `declarativeNetRequest` to block ad requests and navigation, `storage` to remember the switch setting, and HTTP/HTTPS content scripts to detect click-driven navigation. [Privacy policy](PRIVACY.md) · [Chrome Web Store submission guide](https://developer.chrome.com/docs/webstore/publish/)
