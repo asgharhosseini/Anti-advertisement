@@ -13,6 +13,7 @@
 ## رفتار افزونه
 
 - کلیک روی لینک خارجی و هدایت اسکریپتی پس از کلیک را در تب فعلی تشخیص می‌دهد. لینک‌هایی که تب تازه باز می‌کنند و فراخوانی‌های رایج `window.open()` هم پوشش داده می‌شوند.
+- اگر سایت با یک کلیک بخواهد همان صفحه را در تب تازه باز کند و آدرس تب اصلی را عوض کند، محافظ تلاش می‌کند صفحه را در همان تب اصلی نگه دارد. این شامل باز کردن نسخهٔ تکراری با اسکریپت و لینک‌هایی می‌شود که هم‌زمان تب تازه باز می‌کنند و تب اصلی را تغییر می‌دهند.
 - دامنهٔ پایه با Public Suffix List تشخیص داده می‌شود. `www.example.com` و `blog.example.com` یک سایت محسوب می‌شوند و `alice.github.io` و `bob.github.io` دو سایت جدا هستند.
 - یک قانون شبکه، هدایت‌های HTTP به بیرون از سایت را هم برای درخواست‌هایی که کروم به یک دامنهٔ مبدأ نسبت می‌دهد مسدود می‌کند. این قانون می‌تواند هدایت خودکار صفحه را هم متوقف کند. برای هدایت سمت سرور ممکن است کروم صفحهٔ «درخواست مسدود شد» را نشان دهد.
 - لینک‌های خارجی عادی و ورود یا پرداخت در سایت‌های دیگر هم ممکن است مسدود شوند. برای باز کردن چنین لینکی، موقتاً **Protection** را خاموش کنید.
@@ -43,9 +44,9 @@ On Windows, run the following from the repository root.
 ```powershell
 New-Item -ItemType Directory -Force dist | Out-Null
 $files = Get-ChildItem extension -Exclude _metadata
-Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.0.zip -Force
+Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.1.zip -Force
 ```
 
-On macOS or Linux, run `mkdir -p dist`, then `(cd extension && zip -r ../dist/anti-advertisement-0.1.0.zip . -x '_metadata/*')`. The ZIP must have `manifest.json` at its root.
+On macOS or Linux, run `mkdir -p dist`, then `(cd extension && zip -r ../dist/anti-advertisement-0.1.1.zip . -x '_metadata/*')`. The ZIP must have `manifest.json` at its root.
 
 The extension needs the declarative network request permission to block ad requests and cross-site navigation, storage to persist the switch, and HTTP/HTTPS content scripts to handle click-driven navigation before the browser opens it. Use [the privacy policy](PRIVACY.md) for the store listing and see the [Chrome Web Store submission guide](https://developer.chrome.com/docs/webstore/publish/) for listing assets and review.

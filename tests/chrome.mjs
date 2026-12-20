@@ -108,7 +108,11 @@ async function tab(browser, url) {
   return {
     evaluate,
     async click(selector) {
-      const box = await evaluate(`JSON.stringify(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`);
+      const box = await evaluate(`(() => {
+        const element = document.querySelector(${JSON.stringify(selector)});
+        element.scrollIntoView({ block: "center" });
+        return JSON.stringify(element.getBoundingClientRect());
+      })()`);
       const { x, y, width, height } = JSON.parse(box);
       const mouse = { button: "left", clickCount: 1, x: x + width / 2, y: y + height / 2 };
       await send("Input.dispatchMouseEvent", { ...mouse, type: "mousePressed" });
@@ -141,6 +145,15 @@ const server = createServer((request, response) => {
     <p><a id="redirect" href="/redirect">Server redirect</a></p>
     <p><a id="same-site" href="${sameSite}/same-site">Same site</a></p>
     <p><a id="private-suffix" href="http://bob.github.io:${server.address().port}/neighbor">Other hosted site</a></p>
+    <p><button id="tab-under" onclick="window.open(location.href, '_blank', 'noopener'); location.replace('/tab-under')">Tab under</button></p>
+    <p><button id="blank-under" onclick="const copy = window.open(); copy.location.href = location.href; location.assign('${external}/blank-under')">Blank tab under</button></p>
+    <p><button id="blank-local-under" onclick="const copy = window.open(); copy.location.href = location.href; location.assign('/blank-local-under')">Blank local tab under</button></p>
+    <p><a id="anchor-under" href="/" target="_blank" onclick="location.replace('/anchor-under')">Anchor tab under</a></p>
+    <p><button id="synthetic-under" onclick="document.querySelector('#ordinary-copy').click(); location.assign('/synthetic-under')">Synthetic tab under</button></p>
+    <p><button id="pointer-under" onpointerdown="window.open(location.href)" onclick="location.assign('/pointer-under')">Pointer tab under</button></p>
+    <p><button id="delayed-under" onclick="window.open(location.href); setTimeout(() => { location.replace('/delayed-under'); document.documentElement.dataset.redirectAttempted = 'yes'; }, 200)">Delayed tab under</button></p>
+    <p><a id="ordinary-copy" href="/" target="_blank">Open this page in a new tab</a></p>
+    <p><button id="ordinary-popup" onclick="window.open('/other-page', '_blank')">Open another page</button></p>
     <img alt="" src="http://pagead2.googlesyndication.com:${server.address().port}/ad-pixel">
   `);
 });
@@ -179,6 +192,33 @@ try {
   assert(!requests.some((url) => /destination\.example\.net|googlesyndication/.test(url)));
   console.log("PASS direct link, script redirect, new tab, popup and ad request");
 
+  async function pages() {
+    const { targetInfos } = await browser.command("Target.getTargets");
+    return targetInfos.filter(({ type }) => type === "page");
+  }
+  const expectedPages = (await pages()).map(({ targetId }) => targetId).sort();
+  const tabUnderCases = ["tab-under", "blank-under", "blank-local-under", "anchor-under",
+    "synthetic-under", "pointer-under", "delayed-under"];
+  for (const id of tabUnderCases) {
+    await page.click("#" + id);
+    if (id === "delayed-under") {
+      await eventually(() => page.evaluate("document.documentElement.dataset.redirectAttempted"));
+    }
+    await eventually(async () => (await pages()).length === expectedPages.length);
+    assert.deepEqual((await pages()).map(({ targetId }) => targetId).sort(), expectedPages, id);
+    assert.equal(await page.evaluate("location.href"), source, id);
+    assert(!requests.some((url) => url.endsWith("/" + id)), id);
+  }
+  for (const [selector, destination] of [["#ordinary-popup", new URL("/other-page", source).href], ["#ordinary-copy", source]]) {
+    await page.click(selector);
+    const opened = await eventually(async () => (await pages()).find(
+      ({ targetId, url }) => !expectedPages.includes(targetId) && url === destination,
+    )).catch((error) => { throw new Error(`The ordinary action ${selector} did not open ${destination}`, { cause: error }); });
+    await browser.command("Target.closeTarget", { targetId: opened.targetId });
+    await eventually(async () => (await pages()).length === expectedPages.length);
+  }
+  console.log("PASS tab-under variations and ordinary same-site new tabs");
+
   await page.click("#same-site");
   await eventually(() => requests.includes(`blog.example.com:${port}/same-site`));
   const hosted = await tab(browser, `http://alice.github.io:${port}/`);
@@ -204,6 +244,13 @@ try {
   await eventually(() => requests.includes(`destination.example.net:${port}/from-redirect`));
   await tab(browser, source);
   await eventually(() => requests.includes(`pagead2.googlesyndication.com:${port}/ad-pixel`));
+  const offPage = await tab(browser, source);
+  const beforeOffClick = (await pages()).map(({ targetId }) => targetId);
+  await offPage.click("#tab-under");
+  await eventually(async () => (await pages()).some(
+    ({ targetId, url }) => !beforeOffClick.includes(targetId) && url === source,
+  ));
+  await eventually(() => requests.includes(`www.example.com:${port}/tab-under`));
   console.log("PASS disabling both protections on already open pages");
 
   await browser.close();
