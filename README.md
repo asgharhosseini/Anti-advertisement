@@ -18,6 +18,11 @@
 
 گزینهٔ **GitHub profile** در همان پنجره، پروفایل سازنده را در یک تب جدید باز می‌کند.
 
+گزینهٔ **Donate** برای حمایت داوطلبانه از توسعهٔ افزونه است. [حمایت در دونوفا](https://donofa.ir/asgharhosseiniv)
+
+- **Pause for 15 minutes** محافظت را فقط برای دامنهٔ پایهٔ سایت فعلی، در همهٔ تب‌های همان سایت، متوقف می‌کند. با **Resume on this site** می‌توانید زودتر آن را فعال کنید.
+- بخش **Recent block** دلیل مسدودسازی اخیر در تب فعلی را نشان می‌دهد، مانند درخواست تبلیغاتی، ریدایرکت خارجی یا باز شدن تب تکراری.
+
 نسخه‌های آمادهٔ دانلود و گزارش تغییرات در بخش انتشارهای GitHub قرار دارند. برای گزارش مشکل، آدرس سایت، مراحل تکرار و نسخهٔ کروم را اضافه کنید. [دانلود نسخه‌ها](https://github.com/asgharhosseini/Anti-advertisement/releases) · [گزارش مشکل](https://github.com/asgharhosseini/Anti-advertisement/issues)
 
 ### رفتار و محدودیت‌ها
@@ -51,17 +56,17 @@ node scripts/generate-rules.mjs
 ```powershell
 New-Item -ItemType Directory -Force dist | Out-Null
 $files = Get-ChildItem extension -Exclude _metadata
-Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.2.zip -Force
+Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.2.0.zip -Force
 ```
 
 در macOS یا Linux، دستورهای زیر را از ریشهٔ مخزن اجرا کنید. فایل `manifest.json` باید در ریشهٔ ZIP باشد.
 
 ```sh
 mkdir -p dist
-(cd extension && zip -r ../dist/anti-advertisement-0.1.2.zip . -x '_metadata/*')
+(cd extension && zip -r ../dist/anti-advertisement-0.2.0.zip . -x '_metadata/*')
 ```
 
-افزونه از مجوز `declarativeNetRequest` برای مسدود کردن درخواست‌های تبلیغاتی و هدایت‌ها، از `storage` برای نگه‌داشتن وضعیت دکمه و از اسکریپت‌های محتوایی HTTP و HTTPS برای تشخیص هدایت‌های ناشی از کلیک استفاده می‌کند. [سیاست حریم خصوصی](PRIVACY.md) · [راهنمای ارسال به Chrome Web Store](https://developer.chrome.com/docs/webstore/publish/)
+افزونه از `declarativeNetRequest` برای مسدود کردن درخواست‌ها، از `storage` برای نگه‌داشتن تنظیمات، از `activeTab` برای شناسایی سایت و نمایش دلیل مسدودسازی در تب فعال هنگام باز کردن پنجرهٔ افزونه، و از `alarms` برای پایان توقف موقت استفاده می‌کند. اسکریپت‌های محتوایی روی صفحات HTTP و HTTPS هدایت‌های ناشی از کلیک را تشخیص می‌دهند. [سیاست حریم خصوصی](PRIVACY.md) · [راهنمای ارسال به Chrome Web Store](https://developer.chrome.com/docs/webstore/publish/)
 
 </div>
 
@@ -78,6 +83,11 @@ A Manifest V3 Chrome extension that blocks common ad requests and unwanted cross
 5. Open **Anti Advertisement** from the toolbar or the Extensions menu. The **Protection** switch turns ad blocking and navigation protection on or off together. Chrome remembers your choice after a restart.
 
 The **GitHub profile** link in the popup opens the developer's profile in a new tab.
+
+The **Donate** link lets you support ongoing development. [Donate through Donofa](https://donofa.ir/asgharhosseiniv)
+
+- **Pause for 15 minutes** pauses protection for the current site's registrable domain across its tabs. Use **Resume on this site** to turn protection back on sooner.
+- **Recent block** reports a recent reason in the active tab, such as a blocked ad request, cross-site redirect, or duplicate tab.
 
 Download packaged versions and read the change notes on GitHub. When reporting an issue, include the site URL, steps to reproduce it, and your Chrome version. [GitHub releases](https://github.com/asgharhosseini/Anti-advertisement/releases) · [Report an issue](https://github.com/asgharhosseini/Anti-advertisement/issues)
 
@@ -112,14 +122,14 @@ On Windows, run these commands from the repository root.
 ```powershell
 New-Item -ItemType Directory -Force dist | Out-Null
 $files = Get-ChildItem extension -Exclude _metadata
-Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.1.2.zip -Force
+Compress-Archive -Path $files.FullName -DestinationPath dist/anti-advertisement-0.2.0.zip -Force
 ```
 
 On macOS or Linux, run these commands from the repository root. The ZIP must contain `manifest.json` at its root.
 
 ```sh
 mkdir -p dist
-(cd extension && zip -r ../dist/anti-advertisement-0.1.2.zip . -x '_metadata/*')
+(cd extension && zip -r ../dist/anti-advertisement-0.2.0.zip . -x '_metadata/*')
 ```
 
-The extension uses `declarativeNetRequest` to block ad requests and navigation, `storage` to remember the switch setting, and HTTP/HTTPS content scripts to detect click-driven navigation. [Privacy policy](PRIVACY.md) · [Chrome Web Store submission guide](https://developer.chrome.com/docs/webstore/publish/)
+The extension uses `declarativeNetRequest` to block requests, `storage` to remember settings, `activeTab` to identify the site and show block reasons for the active tab when the popup opens, and `alarms` to expire site pauses. HTTP/HTTPS content scripts detect click-driven navigation. [Privacy policy](PRIVACY.md) · [Chrome Web Store submission guide](https://developer.chrome.com/docs/webstore/publish/)

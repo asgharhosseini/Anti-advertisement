@@ -107,6 +107,7 @@ async function tab(browser, url) {
   await eventually(async () => await evaluate("document.readyState") === "complete");
   return {
     evaluate,
+    activate: () => browser.command("Target.activateTarget", { targetId }),
     async click(selector) {
       const box = await evaluate(`(() => {
         const element = document.querySelector(${JSON.stringify(selector)});
@@ -179,6 +180,9 @@ try {
   await eventually(async () => await state() === "On");
   assert.equal(await popup.evaluate('document.querySelector(".profile-link").href'), "https://github.com/asgharhosseini");
   assert.equal(await popup.evaluate('document.querySelector(".profile-link").target'), "_blank");
+  assert.equal(await popup.evaluate('document.querySelector(".donation-link").href'), "https://donofa.ir/asgharhosseiniv");
+  assert.equal(await popup.evaluate('document.querySelector(".donation-link").target'), "_blank");
+  assert.equal(await popup.evaluate('document.querySelector(".donation-link").rel'), "noopener noreferrer");
   const page = await tab(browser, source);
   await eventually(async () => await page.evaluate("document.title") === "Fixture");
   const initialTargets = (await browser.command("Target.getTargets")).targetInfos;
@@ -193,6 +197,54 @@ try {
   );
   assert(!requests.some((url) => /destination\.example\.net|googlesyndication/.test(url)));
   console.log("PASS direct link, script redirect, new tab, popup and ad request");
+
+  await page.activate();
+  const pageTabId = await popup.evaluate('chrome.tabs.query({active: true, currentWindow: true}).then(([tab]) => tab.id)');
+  const sitePopup = await tab(browser, popupUrl);
+  await eventually(async () => await sitePopup.evaluate('typeof loadTabControls') === "function");
+  await sitePopup.evaluate(`(() => {
+    const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = (filter) => filter.active && filter.currentWindow
+      ? Promise.resolve([{ id: ${pageTabId}, url: ${JSON.stringify(source)} }])
+      : query(filter);
+    return loadTabControls();
+  })()`);
+  const pauseLabel = () => sitePopup.evaluate('document.querySelector("#site-pause").textContent');
+  await eventually(async () => await sitePopup.evaluate('document.querySelector("#site-controls").hidden') === false);
+  await eventually(async () => /Blocked/.test(await sitePopup.evaluate('document.querySelector("#block-reason").textContent')));
+  await sitePopup.click("#site-pause");
+  await eventually(async () => await pauseLabel() === "Resume on this site");
+  const pausedSite = await sitePopup.evaluate("chrome.storage.session.get('pauses').then(({ pauses }) => pauses[0])");
+  assert.equal(pausedSite.site, "example.com");
+  assert(pausedSite.until - Date.now() > 14 * 60 * 1000);
+  const permitted = await tab(browser, source);
+  await eventually(() => requests.includes(`pagead2.googlesyndication.com:${port}/ad-pixel`));
+  await permitted.click("#direct");
+  await eventually(() => requests.includes(`destination.example.net:${port}/direct`));
+  const protectedSite = await tab(browser, `http://independent.example.org:${port}/`);
+  await protectedSite.click("#script");
+  assert.equal(await protectedSite.evaluate("location.hostname"), "independent.example.org");
+  assert(!requests.some((url) => url.endsWith("/script")));
+  await protectedSite.close();
+  await permitted.close();
+  await sitePopup.click("#site-pause");
+  await eventually(async () => await pauseLabel() === "Pause for 15 minutes");
+  const initialDirectRequests = requests.filter((url) => url.endsWith("/direct")).length;
+  await page.click("#direct");
+  assert.equal(await page.evaluate("location.href"), source);
+  assert.equal(requests.filter((url) => url.endsWith("/direct")).length, initialDirectRequests);
+  await sitePopup.click("#site-pause");
+  await eventually(async () => await pauseLabel() === "Resume on this site");
+  await sitePopup.evaluate(`(async () => {
+    await chrome.storage.session.set({ pauses: [{ site: "example.com", until: Date.now() - 1 }] });
+    await chrome.alarms.create("expire-site-pauses", { when: Date.now() + 100 });
+  })()`);
+  await eventually(async () => (await sitePopup.evaluate("chrome.declarativeNetRequest.getSessionRules()")).length === 0);
+  await page.click("#direct");
+  assert.equal(await page.evaluate("location.href"), source);
+  assert.equal(requests.filter((url) => url.endsWith("/direct")).length, initialDirectRequests);
+  await sitePopup.close();
+  console.log("PASS block reason, site pause, unaffected site, manual resume and expiry");
 
   async function pages() {
     const { targetInfos } = await browser.command("Target.getTargets");

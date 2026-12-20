@@ -1,53 +1,25 @@
 (() => {
   const stateEvent = "anti-advertisement:protection-state";
   const requestEvent = "anti-advertisement:request-protection-state";
+  const blockedEvent = "anti-advertisement:blocked";
   const inTopFrame = window === window.top;
   const nativeOpen = window.open;
-  const parseUrl = URL;
+  const { url: httpUrl, fromUrl } = antiAdvertisementSites;
   const now = performance.now.bind(performance);
   const gestureLifetimeMs = 2000;
   let enabled = false;
   let gesture;
-  let suffixRules;
-
-  function httpUrl(value, base) {
-    try {
-      const url = new parseUrl(value, base);
-      return url.protocol === "https:" || url.protocol === "http:" ? url : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function baseDomain(hostname) {
-    const host = hostname.replace(/\.$/, "");
-    if (!host.includes(".") || /^[\d.]+$/.test(host)) {
-      return host;
-    }
-
-    suffixRules ??= new Set(antiAdvertisementPublicSuffixRules.split("\n"));
-    const labels = host.split(".");
-    let suffixLength = 1;
-    for (let index = 0; index < labels.length; index += 1) {
-      const suffix = labels.slice(index).join(".");
-      if (suffixRules.has(`!${suffix}`)) {
-        return suffix;
-      }
-      if (index > 0 && suffixRules.has(`*.${suffix}`)) {
-        suffixLength = Math.max(suffixLength, labels.length - index + 1);
-      } else if (suffixRules.has(suffix)) {
-        suffixLength = Math.max(suffixLength, labels.length - index);
-      }
-    }
-    return labels.slice(-(suffixLength + 1)).join(".");
-  }
 
   function goesOffSite(value) {
     const destination = httpUrl(value, document.baseURI);
     const ancestors = location.ancestorOrigins;
     const source = httpUrl(inTopFrame ? location.href : ancestors[ancestors.length - 1]);
     return destination && source && destination.hostname !== source.hostname
-      && baseDomain(destination.hostname) !== baseDomain(source.hostname);
+      && fromUrl(destination) !== fromUrl(source);
+  }
+
+  function reportBlocked(reason) {
+    window.dispatchEvent(new CustomEvent(blockedEvent, { detail: reason }));
   }
 
   function isSamePage(first, second) {
@@ -101,6 +73,7 @@
       if (!event.isTrusted) {
         active.duplicate = true;
         event.preventDefault();
+        reportBlocked("duplicate-tab");
       } else if (!modified) {
         active.duplicateLink = event;
       }
@@ -110,6 +83,7 @@
       || (target.toLowerCase() === "_parent" && window.parent !== window.top);
     if ((event.isTrusted || active) && (inTopFrame || modified || !withinFrame) && goesOffSite(href)) {
       event.preventDefault();
+      reportBlocked("cross-site");
     }
   }
 
@@ -139,6 +113,7 @@
     const switchingPages = active && !isSamePage(httpUrl(destination), active.source);
     if (offSite || (switchingPages && (active.duplicate || pendingLink || popupIsDuplicate || popupIsBlank))) {
       event.preventDefault();
+      reportBlocked(active?.duplicate || pendingLink || popupIsDuplicate || popupIsBlank ? "duplicate-tab" : "cross-site");
       if (pendingLink) {
         duplicateLink.preventDefault();
       }
@@ -170,12 +145,14 @@
     const active = recentGesture();
     if ((navigator.userActivation.isActive || active)
         && url != null && url !== "" && goesOffSite(url)) {
+      reportBlocked("popup");
       return null;
     }
     const newTab = target == null || target === "" || (typeof target === "string" && target.toLowerCase() === "_blank");
     if (inTopFrame && active && newTab && url != null && url !== ""
         && isSamePage(httpUrl(url, document.baseURI), active.source)) {
       active.duplicate = true;
+      reportBlocked("duplicate-tab");
       return null;
     }
     const popup = Reflect.apply(nativeOpen, this, arguments);
