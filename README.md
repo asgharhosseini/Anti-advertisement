@@ -18,6 +18,8 @@
 
 گزینهٔ **GitHub profile** در همان پنجره، پروفایل سازنده را در یک تب جدید باز می‌کند.
 
+نسخه‌های آمادهٔ دانلود و گزارش تغییرات در بخش انتشارهای GitHub قرار دارند. برای گزارش مشکل، آدرس سایت، مراحل تکرار و نسخهٔ کروم را اضافه کنید. [دانلود نسخه‌ها](https://github.com/asgharhosseini/Anti-advertisement/releases) · [گزارش مشکل](https://github.com/asgharhosseini/Anti-advertisement/issues)
+
 ### رفتار و محدودیت‌ها
 
 - افزونه درخواست‌های شبکه به سرویس‌های تبلیغاتی موجود در فهرستش را مسدود می‌کند. تبلیغات هم‌دامنه یا تبلیغاتی که مستقیماً در محتوای صفحه جاسازی شده‌اند ممکن است همچنان نمایش داده شوند.
@@ -76,6 +78,8 @@ A Manifest V3 Chrome extension that blocks common ad requests and unwanted cross
 5. Open **Anti Advertisement** from the toolbar or the Extensions menu. The **Protection** switch turns ad blocking and navigation protection on or off together. Chrome remembers your choice after a restart.
 
 The **GitHub profile** link in the popup opens the developer's profile in a new tab.
+
+Download packaged versions and read the change notes on GitHub. When reporting an issue, include the site URL, steps to reproduce it, and your Chrome version. [GitHub releases](https://github.com/asgharhosseini/Anti-advertisement/releases) · [Report an issue](https://github.com/asgharhosseini/Anti-advertisement/issues)
 
 ### Behavior and limitations
 
