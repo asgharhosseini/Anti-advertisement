@@ -1,0 +1,8 @@
+The generated suffix rules and the suffix data in generated/protection.json
+are derived from Mozilla's Public Suffix List under the Mozilla Public License,
+version 2.0. See MPL-2.0.txt for the license.
+
+The source list and generator are available in the project repository:
+https://github.com/asgharhosseini/Anti-advertisement
+
+Upstream: https://publicsuffix.org/list/

@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Anti Advertisement",
+  "version": "0.1.0",
+  "description": "Block common ad requests and stop pages from sending your clicks to other sites.",
+  "permissions": ["declarativeNetRequest", "storage"],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["generated/public-suffix-rules.js", "guard.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["settings-bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "protection", "enabled": true, "path": "generated/protection.json" }
+    ]
+  }
+}
